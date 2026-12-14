@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
+import { getDb, initDb } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,6 +10,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
+    await initDb();
     const sql = getDb();
     const result = await sql`
       INSERT INTO quiz_results (quiz_type, session_id, score, max_score, result_label, answers, browser_info)
@@ -30,6 +31,7 @@ export async function GET(req: NextRequest) {
     const quiz_type = searchParams.get("quiz_type");
     const limit = parseInt(searchParams.get("limit") || "50");
 
+    await initDb();
     const sql = getDb();
     const rows = quiz_type
       ? await sql`SELECT id, quiz_type, score, max_score, result_label, created_at FROM quiz_results WHERE quiz_type = ${quiz_type} ORDER BY created_at DESC LIMIT ${limit}`
